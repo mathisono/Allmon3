@@ -1,3 +1,10 @@
+allmon3 (1.11-1+direct1) UNRELEASED; urgency=medium
+
+  * Integrate audio scheduler and logs directly; remove preview plugin framework.
+  * Bound scheduling and log-reader concurrency; page large dashboard datasets.
+
+ -- Allmon3 contributors <noreply@github.com>  Mon, 07 Dec 2026 12:00:00 -0800
+
 allmon3 (1.11-1) stable; urgency=medium
 
   * Fix Logging of Invalid Passwords (GHSA-c795-9q35-56xw) - #333

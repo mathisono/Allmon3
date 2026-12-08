@@ -140,7 +140,7 @@ class ControlsTest(unittest.IsolatedAsyncioTestCase):
             await self.command('stop')
     async def test_active_job_is_visible_with_more_than_fifty_queued(self):
         for index in range(55):self.s.enqueue(1998,str(index),['asset:'+self.asset])
-        self.assertEqual(self.s.snapshot([1998])['jobs'][0]['id'],self.job_id)
+        self.assertEqual(self.s.snapshot([1998], offsets={'jobs': 100})['active_jobs'][0]['id'],self.job_id)
 
     async def test_master_off_does_not_interrupt_current_job(self):
         self.s.set_playback_enabled(False)

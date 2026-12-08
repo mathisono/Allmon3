@@ -343,8 +343,8 @@ function nodeLineHeader(nodeNumber, nodeDescription){
             </div>
         </div>
 `;
-    nodeLineHeaderStr += `<div class="allmon3-node-addons" data-node="${nodeNumber}"></div>`;
-    queueMicrotask(() => { if (typeof refreshAddonNodes === 'function') refreshAddonNodes(); });
+    nodeLineHeaderStr += `<div class="allmon3-node-audio" data-node="${nodeNumber}"></div>`;
+    if (typeof scheduleAudioNodesRefresh === 'function') scheduleAudioNodesRefresh();
     return nodeLineHeaderStr;
 }
 

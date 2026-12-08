@@ -11,8 +11,7 @@ RELPLAT ?= deb$(shell lsb_release -rs 2> /dev/null)
 BUILDABLES = \
 	doc \
 	src \
-	web \
-	announcements
+	web
 
 instconf ?= yes
 
@@ -32,7 +31,7 @@ default:
 
 install: $(ROOT_INSTALLABLES)
 	@echo DESTDIR=$(DESTDIR)
-	$(foreach dir, $(BUILDABLES), $(MAKE) -C $(dir) install;)
+	set -e; for dir in $(BUILDABLES); do $(MAKE) -C $$dir install; done
 
 $(DESTDIR)$(docdir)/%: %
 	install -D -m 0644  $< $@

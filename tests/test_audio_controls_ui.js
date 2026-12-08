@@ -9,7 +9,6 @@ const {chromium}=require('playwright');const fs=require('fs'),path=require('path
  await page.addInitScript(()=>{window.loggedIn=true});
  await page.route('http://allmon-test/**',async route=>{
   const url=new URL(route.request().url());
-  if(url.pathname==='/master/addons')return route.fulfill({json:{addons:[{id:'announcements',label:'Announcements',script:'addons/announcements/audio.js',fragment:'addons/announcements/panel.html',stylesheet:'addons/announcements/audio.css'}]}});
   if(url.pathname.startsWith('/master/audio/')){
    const action=url.pathname.split('/').pop();
    if(action==='state')return route.fulfill({json:{SUCCESS:state}});
@@ -18,7 +17,7 @@ const {chromium}=require('playwright');const fs=require('fs'),path=require('path
    state.jobs[0].status={pause:'paused',resume:'playing',stop:'cancelled'}[action];
    return route.fulfill({json:{SUCCESS:{id:body.id}}});
   }
-  if(url.pathname.endsWith('.js')&&!url.pathname.endsWith('/audio.js')&&!url.pathname.endsWith('/addons.js'))return route.fulfill({contentType:'application/javascript',body:''});
+  if(url.pathname.endsWith('.js')&&!url.pathname.endsWith('/audio.js'))return route.fulfill({contentType:'application/javascript',body:''});
   const file=path.join(root,url.pathname==='/'?'index.html':url.pathname);
   return fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:''});
  });
@@ -42,7 +41,7 @@ const {chromium}=require('playwright');const fs=require('fs'),path=require('path
  assert.match(await page.locator('#audio-playback-status').innerText(),/paused/);
  await page.locator('#audio-pause').click();await page.waitForFunction(()=>document.querySelector('#audio-pause').textContent==='Pause');
  await page.locator('#audio-node').selectOption('1999');assert.equal(await page.locator('#audio-stop').isEnabled(),false);
- await page.locator('#audio-node').selectOption('1998');assert.equal(await page.locator('#audio-stop').isEnabled(),true);
+ await page.locator('#audio-node').selectOption('1998');await page.waitForFunction(()=>!audioRefreshing);assert.equal(await page.locator('#audio-stop').isEnabled(),true);
  await page.locator('#audio-stop').click();await page.waitForFunction(()=>document.querySelector('#audio-stop').disabled);
  assert.deepEqual(mutations,['pause','resume','stop']);assert.deepEqual(errors,[]);
  await page.setViewportSize({width:390,height:844});await page.locator('#audio-pause').scrollIntoViewIfNeeded();

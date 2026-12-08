@@ -77,14 +77,16 @@ systemctl restart allmon3
 
 5. Open your web browser to the IP or hostname - for example: http://192.0.2.10/allmon3/
 
-# Optional Announcements Manager
+# Audio Player & Scheduler
 
-Install `allmon3-announcements-manager` to add the optional per-node announcements
-UI. Base Allmon3 does not install audio tools or start audio workers. The
-authenticated dashboard then includes a collapsed audio player for **local Asterisk
+This development branch integrates the player and logs directly into Allmon3,
+without a plugin loader or separate manager package. The authenticated dashboard includes a collapsed audio player for **local Asterisk
 nodes sharing this host's filesystem**. Upload/preview audio, build ordered stacks,
 queue playback, or schedule Once, Daily, or Weekly. Scheduling uses the server timezone shown in the UI (system timezone by default). Stack names are spoken before and after playback using the packaged ASL3 Piper runtime.
 Pause/Resume, Stop, and a persistent master-enable checkbox control playback.
+
+See the [direct-integration and scale review](doc/direct-integration-review.md)
+for the stock-player comparison, measurements and remaining limits.
 
 See [audio setup, behavior, and testing](doc/audio-player.md) before enabling
 scheduled radio playback. This includes Piper installation, AMI permissions,
@@ -252,3 +254,9 @@ sudo a2enconf allmon3
 sudo systemctl enable allmon3
 sudo systemctl start allmon3
 ```
+
+## Local log viewer
+
+An authenticated **Logs & Connection Logging** panel can display local Asterisk
+diagnostics and connection history, with per-node connection-recording controls.
+See [setup, permissions, and limitations](doc/log-viewer.md).

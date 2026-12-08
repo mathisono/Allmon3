@@ -1,4 +1,4 @@
-"""Validated optional announcements settings, read during module initialization."""
+"""Validated built-in announcements settings, read during module initialization."""
 import configparser
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -13,7 +13,7 @@ class AnnouncementConfig:
                 raise ValueError('announcements.ini must contain only an [announcements] section')
         values = dict(config['announcements']) if 'announcements' in config else {}
         allowed = {'max_upload_mb','max_seconds','segment_seconds','gap_seconds','timezone',
-                   'release_hour','local_nodes','state_dir','cache_dir'}
+                   'release_hour','local_nodes','state_dir','cache_dir','max_active_jobs','conversion_workers'}
         if set(values) - allowed:
             raise ValueError('Unknown announcements setting')
         def integer(name, default, minimum, maximum):
@@ -21,6 +21,8 @@ class AnnouncementConfig:
             if not minimum <= value <= maximum:
                 raise ValueError('Invalid announcements setting: ' + name)
             return value
+        self.max_active_jobs = integer('max_active_jobs',8,1,64)
+        self.conversion_workers = integer('conversion_workers',2,1,8)
         self.max_upload = integer('max_upload_mb',100,1,100) * 1024 * 1024
         self.max_seconds = integer('max_seconds',3600,1,3600)
         self.segment_seconds = integer('segment_seconds',150,1,150)

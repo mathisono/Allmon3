@@ -1,4 +1,4 @@
-"""Optional-package isolation, node scoping, and timezone regression checks."""
+"""Integrated configuration, node scoping and timezone regression checks."""
 import asyncio
 import importlib
 import tempfile
@@ -6,25 +6,11 @@ import types
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from asl_allmon import addons
 from asl_allmon.announcement_config import AnnouncementConfig
 from test_audio import audio
 from test_audio_api import load_server
 
-class AddonTests(unittest.TestCase):
-    def test_no_registry_means_no_addon_imports(self):
-        with tempfile.TemporaryDirectory() as d,patch.object(addons.importlib,'import_module',side_effect=AssertionError('No optional import')):
-            self.assertEqual(addons.load(None,None,None,d),[])
-    def test_removed_optional_package_with_preserved_config_is_ignored(self):
-        with tempfile.TemporaryDirectory() as d:
-            Path(d,'example.ini').write_text('[addon]\nenabled=true\nmodule=asl_allmon.missing_addon\nfactory=Missing\n')
-            self.assertEqual(addons.load(None,None,None,d),[])
-    def test_base_server_starts_without_audio_dependencies(self):
-        load_server()  # Existing lightweight session/security mocks.
-        core=importlib.import_module('asl_allmon.allmon3_server')
-        with patch.object(core.addons,'load',return_value=[]):
-            server=core.ServerWS(None,None,None)
-        self.assertEqual(server.addons,[]);self.assertFalse(hasattr(server,'audio'))
+class IntegratedConfigTests(unittest.TestCase):
     def test_explicit_node_cannot_relabel_remote_asterisk_as_local(self):
         cls=load_server()
         nodes=types.SimpleNamespace(all_nodes=[1999,2000],colo_nodes={},nodes={
@@ -72,7 +58,7 @@ class AddonTests(unittest.TestCase):
             self.assertEqual(AnnouncementConfig(path).gap_seconds, 15)
 
     def test_ini_storage_overrides_reach_addon_runtime_and_survive_restart(self):
-        # Keep the real INI parser, add-in constructor and AudioService. Redirect
+        # Keep the real INI parser, player constructor and AudioService. Redirect
         # only the config filename, not parsed settings or runtime storage fields.
         cls = load_server()
         module = importlib.import_module('asl_allmon.announcements')

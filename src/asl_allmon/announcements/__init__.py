@@ -1,4 +1,4 @@
-"""Optional announcements add-in; not imported by a base-only installation."""
+"""Built-in Allmon3 audio and scheduling HTTP controller."""
 import asyncio
 import json
 import logging
@@ -15,12 +15,7 @@ from ..announcement_config import AnnouncementConfig
 
 log = logging.getLogger(__name__)
 
-class AnnouncementsAddon:
-    metadata = {'id': 'announcements', 'label': 'Announcements',
-                'script': 'addons/announcements/audio.js',
-                'fragment': 'addons/announcements/panel.html',
-                'stylesheet': 'addons/announcements/audio.css'}
-
+class AnnouncementsManager:
     def __init__(self, configs_web, configs_node, server_security):
         self.config_web = configs_web
         self.config_nodes = configs_node
@@ -91,7 +86,15 @@ class AnnouncementsAddon:
 
     async def __audio_state(self, request):
         allowed = await self.__audio_authorize(request)
-        return web.json_response({"SUCCESS": self.audio.snapshot(allowed)})
+        try:
+            selected = int(request.query.get('node', allowed[0]))
+            if selected not in allowed:
+                raise web.HTTPForbidden(text="Not permitted on this node")
+            offsets = {name: int(request.query.get(name + '_offset', '0')) for name in ('assets','schedules','jobs')}
+            state = await asyncio.to_thread(self.audio.snapshot, allowed, selected_node=selected, offsets=offsets)
+            return web.json_response({"SUCCESS": state}, headers={"Cache-Control": "no-store"})
+        except (ValueError, audio.AudioError):
+            raise web.HTTPBadRequest(text="Invalid audio page")
 
     async def __audio_upload(self, request):
         self.__audio_check_origin(request)

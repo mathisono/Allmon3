@@ -6,3 +6,8 @@ debian/changelog.dch
 __pycache__
 
 node_modules/
+debian/tmp/
+debian/*.debhelper
+debian/*.debhelper.log
+debian/*.substvars
+debian/debhelper-build-stamp

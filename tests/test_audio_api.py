@@ -13,22 +13,9 @@ from unittest.mock import AsyncMock
 
 
 def load_server():
-    root = Path(__file__).resolve().parents[1] / "src/asl_allmon"
-    package = types.ModuleType("asl_allmon")
-    package.__path__ = [str(root)]
-    sys.modules["asl_allmon"] = package
-    session = types.ModuleType("aiohttp_session")
+    module = importlib.import_module("asl_allmon.announcements")
+    return module.AnnouncementsManager
 
-    async def get_session(request):
-        return request.session
-
-    session.get_session = get_session
-    session.setup = lambda *args: None
-    session.SimpleCookieStorage = type("SimpleCookieStorage", (), {})
-    sys.modules["aiohttp_session"] = session
-    for name in ("node_configs", "security", "web_configs"):
-        sys.modules[f"asl_allmon.{name}"] = types.ModuleType(f"asl_allmon.{name}")
-    return importlib.import_module("asl_allmon.announcements").AnnouncementsAddon
 
 
 class AudioAPITest(unittest.TestCase):
@@ -38,14 +25,14 @@ class AudioAPITest(unittest.TestCase):
             server = cls.__new__(cls)
             server.settings = types.SimpleNamespace(max_upload=1024 * 1024)
             server.audio = types.SimpleNamespace(originals=directory, ingest=AsyncMock())
-            server._AnnouncementsAddon__audio_authorize = AsyncMock(return_value=[1999])
+            server._AnnouncementsManager__audio_authorize = AsyncMock(return_value=[1999])
             part = types.SimpleNamespace(name='file', filename='sample.wav',
                                          read_chunk=AsyncMock(return_value=b'x' * (1024 * 1024 + 1)))
             reader = types.SimpleNamespace(next=AsyncMock(return_value=part))
             request = types.SimpleNamespace(headers={}, query={'node': '1999'},
                                             content_type='multipart/form-data',
                                             multipart=AsyncMock(return_value=reader))
-            response = asyncio.run(server._AnnouncementsAddon__audio_upload(request))
+            response = asyncio.run(server._AnnouncementsManager__audio_upload(request))
             self.assertEqual(response.status, 400)
             self.assertEqual(json.loads(response.text)['ERROR'], 'Audio file exceeds 1 MB')
             server.audio.ingest.assert_not_awaited()
@@ -70,6 +57,7 @@ class AudioAPITest(unittest.TestCase):
             server.audio.initialize()
 
             class Request:
+                query = {}
                 session = {}
                 headers = {}
                 host = "radio.example"
@@ -80,8 +68,8 @@ class AudioAPITest(unittest.TestCase):
                     return {"node": 2000, "name": "News", "items": ["source:arn"]}
 
             request = Request()
-            state = server._AnnouncementsAddon__audio_state
-            mutate = server._AnnouncementsAddon__audio_mutation
+            state = server._AnnouncementsManager__audio_state
+            mutate = server._AnnouncementsManager__audio_mutation
             with self.assertRaises(web.HTTPForbidden):
                 asyncio.run(state(request))
             request.session = {"auth_sess": "valid"}

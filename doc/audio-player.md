@@ -2,25 +2,17 @@
 
 ## Setup and scope
 
-Install the optional **allmon3-announcements-manager** package. Plain Allmon3
-has no audio UI, worker, ffmpeg dependency, or timeout-recovery dependency.
-The add-in registers through `/etc/allmon3/addons.d/announcements.ini`; the
-core provides generic add-in loading, an asset manifest and per-node UI slots.
-Only the optional package contains the announcements endpoints, assets and timer.
-
-The add-in controls **local Asterisk nodes sharing Allmon3's filesystem**.
-An authenticated user sees only local nodes allowed by existing restrictions.
-The optional `local_nodes` list in `/etc/allmon3/announcements.ini` restricts
-local nodes; it cannot turn a remote Asterisk host into a local filesystem.
-Open Announcements from the selected node or the announcements panel.
-
-```sh
-sudo apt install allmon3-announcements-manager
-```
+This branch integrates the player directly into the **allmon3** package.
+There is no plugin framework, registration directory, dynamic asset loader or
+separate announcements-manager package. The player controls **local Asterisk
+nodes sharing Allmon3's filesystem**. Existing node restrictions still apply.
+The optional `local_nodes` setting in `/etc/allmon3/announcements.ini` can narrow
+that set; it cannot make a remote node local. Open Audio Player & Scheduler from
+the dashboard or a permitted local node's shortcut.
 
 This installs ffmpeg and **asl3-tts**, including its packaged Piper executable
 and default Amy voice. There is no manual Python venv or package-script download.
-The add-in invokes the packaged `/usr/bin/piper` in generation-only mode, not the
+The player invokes the packaged `/usr/bin/piper` in generation-only mode, not the
 root/asterisk-only `asl-tts` playback wrapper. This permits unprivileged synthesis,
 180ms sentence pauses and the queue's existing playback/timeout guards. Review
 ASL3/Piper and individual voice model licenses before distributing extra models.
@@ -59,12 +51,25 @@ AMI permissions must allow `rpt playback`, `rpt stats`, and `rpt cmd`. Asterisk
 needs read/traverse access to `/var/cache/allmon3/audio` (directories 0755, audio
 0644). Saved settings/schedules/originals live under `/etc/allmon3/audio`; only
 this dedicated child directory is service-writable. Native settings are untouched.
-The optional recovery timer is `allmon3-announcements-manager.timer`. Recovery
-runs at add-in startup and through the independent timer; the base service has
-no Requires/After dependency or ExecStartPre/ExecStopPost recovery commands.
-Install/remove/upgrade the optional package only at audio idle. Removing it
-restarts Allmon3, leaves saved configuration/media intact, and removes the add-in
-UI/worker. A retained registration conffile for an absent package is ignored.
+The recovery timer is `allmon3-audio-tot-recovery.timer`. Recovery runs at
+player startup and through the independent timer. Allmon3 itself does not depend
+on the timer or run recovery as a blocking start/stop hook. Upgrade or remove
+Allmon3 only at audio idle; back up persistent configuration and original media.
+
+### Larger installations
+
+`max_active_jobs=8` caps simultaneous audio/command workers across the host
+(range 1–64). `conversion_workers=2` caps concurrent upload conversions (1–8).
+Keep these low on small hosts; configured node count is not RF capacity.
+The scheduler uses two database connections per idle pass, independent of node
+count, and processes up to 500 due schedules per pass. Queued scheduled work more
+than five minutes late is marked missed, not transmitted later.
+
+The browser loads at most 100 library, schedule and history rows per page;
+schedules/history are scoped to the selected permitted node. Active playback
+controls are returned separately so paging never hides them. Polling pauses when
+the panel is closed or the page is hidden. See [review](direct-integration-review.md)
+for measured scope and remaining limitations.
 
 ## Scheduling commands
 
@@ -72,7 +77,7 @@ Beside **Enable audio playback**, **Enable Command playback** independently
 controls scheduled Asterisk commands. Command playback defaults **off** on new
 installations and upgrades; its value persists across restarts. Audio enable
 retains its previous value. Either global toggle requires access to every local
-node in the add-in; scheduling/deleting a command requires access to its node.
+node in the player; scheduling/deleting a command requires access to its node.
 
 1. Select the **Target node**.
 2. In **Schedule audio or command**, choose **Command**.
@@ -149,7 +154,7 @@ following entries if not already covered, preserving any custom entries:
 /etc/allmon3/audio
 /etc/allmon3/announcements.ini
 /etc/allmon3/speech.ini
-/etc/allmon3/addons.d
+/etc/allmon3/time.ini
 ```
 
 Include overridden `state_dir` and other custom configuration paths explicitly.
@@ -255,7 +260,7 @@ commands may produce app_rpt TOTDIS/TOTENA announcements.
 
 A durable, locked journal is written before protection is disabled. Each segment
 has a finite lease (expected duration plus 30 seconds); an independent timer checks
-expired leases every 15 seconds. The add-in recovers owned overrides at startup; graceful cancellation restores
+expired leases every 15 seconds. The player recovers owned overrides at startup; graceful cancellation restores
 them, and the independent timer handles expired leases after crashes. Recovery needs reachable Asterisk/AMI; failures retain the journal and
 block new playback. A changed app_rpt system state delays recovery until the
 original state returns, rather than altering another state's protection.
@@ -271,8 +276,8 @@ Tests use temporary stores and fake playback/AMI callbacks. They do not transmit
 With `aiohttp`, `websockets`, ffmpeg and ffprobe available:
 
 ```sh
-PYTHONPATH=src python3 -m unittest discover -s tests -v
-node --check web/addons/announcements/audio.js
+PYTHONPATH=src python3 -m pytest -q tests
+node --check web/js/audio.js
 ```
 
 The actual Piper synthesis test skips when the configured runtime/model is absent.
@@ -295,9 +300,9 @@ validation, Daily payloads, master control, Pause/Resume/Stop, and node selectio
 `asl-play-arn` (also used for AAN) already downloads/converts/plays bulletins, but
 its inspected CLI has no download-only/export mode. Calling it for Refresh or
 browser preview would transmit; calling it inside this queue would bypass
-segment control, cancellation and owned timeout recovery. The current add-in
+segment control, cancellation and owned timeout recovery. The current player
 therefore retains generation-only collection and freshness validation. This is
 not presented as a resolved maintainer request: a reusable fetch-only helper/API
-in ASL3, or agreement to reduce this add-in's bulletin scope, is still needed.
+in ASL3, or agreement to reduce this player's bulletin scope, is still needed.
 Do not invoke the transmitting tool as a fetch probe. Native speech unification
 is likewise deferred to a separate design discussion.

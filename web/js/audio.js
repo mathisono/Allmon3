@@ -8,6 +8,8 @@ let audioVisible = false;
 let audioControlBusy = false;
 let audioMasterBusy = false;
 let commandMasterBusy = false;
+let audioOffsets = {assets: 0, schedules: 0, jobs: 0};
+const audioStackNames = new Map();
 
 function audioEl(id) { return document.getElementById(id); }
 
@@ -28,6 +30,9 @@ async function audioAuthChanged() {
 		audioVisible = false;
 		audioState = null;
 		audioStack = [];
+        audioOffsets = {assets: 0, schedules: 0, jobs: 0};
+        audioStackNames.clear();
+        audioEl("audio-node").dataset.signature = "";
 		for (const id of ['audio-node', 'audio-add-item', 'audio-library', 'audio-sources', 'audio-schedules', 'audio-jobs']) {
 			audioEl(id).replaceChildren();
 		}
@@ -41,7 +46,7 @@ async function audioAuthChanged() {
 		audioMessage('');
 		renderAudioStack();
 		renderAudioControls();
-		if (typeof refreshAddonNodes === 'function') refreshAddonNodes();
+		if (typeof refreshAudioNodes === 'function') refreshAudioNodes();
 		audioEl('audio-preview').pause();
 		audioEl('audio-preview').removeAttribute('src');
 		return;
@@ -70,11 +75,15 @@ async function refreshAudioState() {
 	audioRefreshing = true;
 	const generation = audioAuthGeneration;
 	try {
-		const state = await audioRequest('state');
+        const params = new URLSearchParams();
+        const node = audioEl('audio-node').value;
+        if (node) params.set('node', node);
+        for (const [kind, offset] of Object.entries(audioOffsets)) params.set(kind + '_offset', offset);
+        const state = await audioRequest('state?' + params);
 		if (!loggedIn || generation !== audioAuthGeneration) return;
 		audioState = state;
 		renderAudioState();
-        if (typeof refreshAddonNodes === 'function') refreshAddonNodes();
+        if (typeof refreshAudioNodes === 'function') refreshAudioNodes();
         document.querySelectorAll('.audio-timezone').forEach(el => { el.textContent = audioState.timezone || 'UTC'; });
 	} catch (e) {
 		if (loggedIn && generation === audioAuthGeneration) audioMessage(e.message, true);
@@ -89,7 +98,7 @@ function audioLabel(ref) {
 	if (ref === 'source:arn') return 'Amateur Radio Newsline (latest)';
 	if (ref === 'source:aan') return 'ARRL Audio News (latest)';
 	const asset = audioState?.assets.find(row => 'asset:' + row.id === ref);
-	return asset ? asset.name : 'Missing file';
+	return asset ? asset.name : (audioStackNames.get(ref) || 'Saved audio file');
 }
 
 function audioButton(text, click, style = 'btn-outline-secondary') {
@@ -104,7 +113,11 @@ function audioButton(text, click, style = 'btn-outline-secondary') {
 function renderAudioState() {
 	const nodeSelect = audioEl('audio-node');
 	const selectedNode = nodeSelect.value;
-	nodeSelect.replaceChildren(...audioState.nodes.map(node => audioOption(String(node), String(node))));
+    const signature = JSON.stringify(audioState.nodes);
+    if (nodeSelect.dataset.signature !== signature) {
+        nodeSelect.dataset.signature = signature;
+        nodeSelect.replaceChildren(...audioState.nodes.map(node => audioOption(String(node), String(node))));
+    }
 	if (audioState.nodes.includes(Number(selectedNode))) nodeSelect.value = selectedNode;
 	if (!audioState.nodes.length) audioMessage('No local Asterisk nodes are available for file playback.', true);
 
@@ -149,11 +162,13 @@ function renderAudioState() {
 	renderAudioSchedules();
 	renderAudioJobs();
 	renderAudioControls();
+    renderAudioPaging();
 }
 
 function addAudioItem() {
 	const ref = audioEl('audio-add-item').value;
 	if (ref && audioStack.length < 20) {
+        audioStackNames.set(ref, audioLabel(ref));
 		audioStack.push(ref);
 		renderAudioStack();
 	} else audioMessage('A stack can contain up to 20 items.', true);
@@ -182,7 +197,7 @@ function renderAudioStack() {
 			}
 		};
 		buttons.append(audioButton('↑', () => move(-1)), audioButton('↓', () => move(1)),
-			audioButton('Remove', () => { audioStack.splice(index, 1); renderAudioStack(); }));
+			audioButton('Remove', () => { audioStack.splice(index, 1); if (!audioStack.includes(ref)) audioStackNames.delete(ref); renderAudioStack(); }));
 		item.append(label, buttons);
 		list.append(item);
 	});
@@ -209,7 +224,7 @@ function renderAudioSchedules() {
 function renderAudioJobs() {
 	const list = audioEl('audio-jobs');
 	list.replaceChildren();
-	for (const job of audioState.jobs.slice(0, 12)) {
+	for (const job of audioState.jobs) {
 		const row = document.createElement('div');
 		row.className = 'border rounded p-2 mb-2';
 		const label = document.createElement('span');
@@ -333,11 +348,12 @@ async function removeAudio(kind, id) {
 	} catch (e) { audioMessage(e.message, true); }
 }
 
-setInterval(() => { if (audioVisible && !document.hidden) refreshAudioState(); }, 5000);
+setInterval(() => { if (audioVisible && audioEl('audio-manager').open && !document.hidden) refreshAudioState(); }, 5000);
+audioEl('audio-manager').addEventListener('toggle', () => { if (audioEl('audio-manager').open) refreshAudioState(); });
 
 function activeAudioJob() {
     const node = Number(audioEl('audio-node').value);
-    return audioState?.jobs.find(job => job.kind !== 'command' && job.node === node &&
+    return (audioState?.active_jobs || audioState?.jobs)?.find(job => job.kind !== 'command' && job.node === node &&
         ['playing', 'paused', 'pausing', 'stopping', 'control_failed'].includes(job.status));
 }
 
@@ -422,17 +438,65 @@ async function controlAudio(action) {
     }
 }
 
-if (typeof registerAllmon3Addon === 'function') registerAllmon3Addon('announcements', {
-    authChanged: audioAuthChanged,
-    renderNode(node, slot) {
-        if (!audioState?.nodes.includes(node)) return;
+// Built-in per-node shortcuts; no extension registry or dynamic asset loading.
+function refreshAudioNodes() {
+    const allowed = new Set(audioState?.nodes || []);
+    document.querySelectorAll('.allmon3-node-audio').forEach(slot => {
+        const node = Number(slot.dataset.node);
+        const visible = loggedIn && allowed.has(node);
+        if (!visible) { slot.replaceChildren(); return; }
+        if (slot.firstChild) return;
         const button = document.createElement('button');
         button.type = 'button'; button.className = 'btn btn-sm btn-outline-secondary';
-        button.textContent = 'Announcements';
+        button.textContent = 'Audio & Scheduler';
         button.addEventListener('click', () => {
-            audioEl('audio-node').value = String(node); renderAudioControls();
+            audioEl('audio-node').value = String(node); changeAudioNode();
             audioEl('audio-manager').open = true; audioEl('audio-manager').scrollIntoView();
         });
         slot.append(button);
+    });
+}
+
+function changeAudioNode() {
+    audioOffsets.schedules = 0; audioOffsets.jobs = 0;
+    audioAuthGeneration++; audioRefreshing = false;
+    // Never show controls for a previously selected node while its request settles.
+    if (audioState) { audioState.jobs = []; audioState.active_jobs = []; audioState.schedules = []; }
+    renderAudioControls();
+    refreshAudioState();
+}
+function changeAudioPage(kind, direction) {
+    const page = audioState?.paging?.[kind];
+    if (!page) return;
+    audioOffsets[kind] = Math.max(0, page.offset + direction * page.limit);
+    audioAuthGeneration++; audioRefreshing = false;
+    refreshAudioState();
+}
+function renderAudioPaging() {
+    for (const kind of ['assets','schedules','jobs']) {
+        const host = audioEl('audio-' + kind + '-paging');
+        if (!host) continue;
+        host.replaceChildren();
+        const page = audioState?.paging?.[kind];
+        if (!page) continue;
+        audioOffsets[kind] = page.offset;
+        const previous = audioButton('Previous', () => changeAudioPage(kind, -1));
+        previous.disabled = page.offset === 0;
+        const next = audioButton('Next', () => changeAudioPage(kind, 1));
+        next.disabled = page.offset + page.limit >= page.total;
+        const label = document.createElement('span');
+        label.textContent = page.total ? `${page.offset + 1}–${Math.min(page.offset + page.limit,page.total)} of ${page.total}` : '0 items';
+        host.append(previous, label, next);
     }
-});
+}
+
+// Coalesce status bursts into one DOM scan per frame, not one scan per node.
+let audioNodesRefreshPending = false;
+function scheduleAudioNodesRefresh() {
+    if (audioNodesRefreshPending) return;
+    audioNodesRefreshPending = true;
+    requestAnimationFrame(() => {
+        audioNodesRefreshPending = false;
+        refreshAudioNodes();
+    });
+}

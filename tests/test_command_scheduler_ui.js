@@ -13,7 +13,6 @@ const WEATHER='rpt cmd 59521 cmd /usr/lib/allmon3-weather/say-weather-59521';
   await page.addInitScript(()=>{window.loggedIn=true});
   await page.route('http://allmon-test/**', async route=>{
    const url=new URL(route.request().url());
-   if(url.pathname==='/master/addons')return route.fulfill({json:{addons:[{id:'announcements',label:'Announcements',script:'addons/announcements/audio.js',fragment:'addons/announcements/panel.html',stylesheet:'addons/announcements/audio.css'}]}});
    if(url.pathname.startsWith('/master/audio/')){
     const action=url.pathname.split('/').pop();
     if(action==='state')return route.fulfill({json:{SUCCESS:state}});
@@ -28,7 +27,7 @@ const WEATHER='rpt cmd 59521 cmd /usr/lib/allmon3-weather/say-weather-59521';
     else throw new Error('Unexpected action: '+action);
     return route.fulfill({json:{SUCCESS:{id:'1'.repeat(32)}}});
    }
-   if(url.pathname.endsWith('.js')&&!['audio.js','addons.js'].includes(path.basename(url.pathname)))return route.fulfill({contentType:'application/javascript',body:''});
+   if(url.pathname.endsWith('.js')&&!['audio.js'].includes(path.basename(url.pathname)))return route.fulfill({contentType:'application/javascript',body:''});
    const file=path.join(root,url.pathname==='/'?'index.html':url.pathname);
    return fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:''});
   });

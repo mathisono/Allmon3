@@ -133,7 +133,9 @@ class AudioService:
         self.originals = self.state / "audio-originals"
         self.converted = self.cache / "audio"
         self.db_path = self.state / "audio.sqlite3"
-        self.nodes = list(nodes)
+        self.nodes = list(dict.fromkeys(nodes))
+        self.node_set = set(self.nodes)
+        self.conversion_slots = asyncio.Semaphore(getattr(self.settings, "conversion_workers", 2))
         self.playback = playback
         self.command_dispatch = command_dispatch
         self.timeout_guard = timeout_guard
@@ -189,6 +191,13 @@ class AudioService:
                     db.execute(f"ALTER TABLE {table} ADD COLUMN kind TEXT NOT NULL DEFAULT 'audio'")
                 if "command" not in columns:
                     db.execute(f"ALTER TABLE {table} ADD COLUMN command TEXT")
+            db.executescript("""
+                CREATE INDEX IF NOT EXISTS jobs_pending_node ON jobs(status,node,created_at,id);
+                CREATE INDEX IF NOT EXISTS jobs_node_recent ON jobs(node,created_at DESC,id);
+                CREATE INDEX IF NOT EXISTS schedules_due ON schedules(enabled,next_at,id);
+                CREATE INDEX IF NOT EXISTS schedules_node_next ON schedules(node,next_at,id);
+                CREATE INDEX IF NOT EXISTS assets_recent ON assets(created_at DESC,id);
+            """)
             # A command may have reached Asterisk before a daemon restart.
             db.execute("UPDATE jobs SET status='interrupted', finished_at=strftime('%s','now'), "
                        "error='Service restarted during job; not replayed' WHERE status IN ('playing','paused','pausing','stopping','control_failed','running')")
@@ -260,7 +269,7 @@ class AudioService:
         # An AMI Command is one CLI line, not a local shell command. Limit it
         # to node-scoped app_rpt actions so the explicit target matches the permitted node. A configured
         # app_rpt cmd helper still has Asterisk privileges; this is not a sandbox.
-        if node not in self.nodes:
+        if node not in self.node_set:
             raise AudioError("Select a local command node")
         if (not isinstance(command, str) or not 1 <= len(command) <= 512
                 or any(ord(c) < 32 or ord(c) > 126 for c in command)):
@@ -270,30 +279,50 @@ class AudioService:
             raise AudioError("Use rpt cmd or rpt fun with the selected node number")
         return command
 
-    def snapshot(self, allowed_nodes):
+    def snapshot(self, allowed_nodes, *, selected_node=None, offsets=None, limit=100):
+        # SQL-side paging bounds both work and response size. Node authorization
+        # remains independent from the selected node and every requested page.
+        allowed_nodes = list(dict.fromkeys(n for n in allowed_nodes if n in self.node_set))
+        offsets = offsets or {}
+        if not 1 <= limit <= 200 or any(type(v) is not int or not 0 <= v <= 1000000 for v in offsets.values()):
+            raise AudioError("Invalid page")
+        if selected_node is not None and selected_node not in allowed_nodes:
+            raise AudioError("Not permitted on this node")
         if not allowed_nodes:
             return {"nodes": [], "assets": [], "sources": [], "schedules": [], "jobs": [],
                     "playback_enabled": False, "command_enabled": False, "can_manage_playback": False}
-        placeholders = ",".join("?" for _ in allowed_nodes)
+        scope = [selected_node] if selected_node is not None else allowed_nodes
+        placeholders = ",".join("?" for _ in scope)
+        paging = {}
         with self._db() as db:
-            assets = self._rows(db.execute("SELECT id,name,source,seconds,created_at FROM assets ORDER BY created_at DESC"))
+            def page(name, columns, where, parameters, order):
+                total = db.execute(f"SELECT COUNT(*) FROM {name} {where}", parameters).fetchone()[0]
+                offset = min(offsets.get(name, 0), max(0, ((total - 1) // limit) * limit))
+                paging[name] = {"offset": offset, "limit": limit, "total": total}
+                return self._rows(db.execute(f"SELECT {columns} FROM {name} {where} ORDER BY {order} LIMIT ? OFFSET ?",
+                                             (*parameters, limit, offset)))
+            assets = page('assets', 'id,name,source,seconds,created_at', '', (), 'created_at DESC,id')
             sources = self._rows(db.execute("SELECT source,asset_id,fetched_at,edition_date FROM sources"))
-            schedules = self._rows(db.execute(
-                f"SELECT * FROM schedules WHERE node IN ({placeholders}) ORDER BY next_at", allowed_nodes))
-            jobs = self._rows(db.execute(
-                f"SELECT * FROM jobs WHERE node IN ({placeholders}) ORDER BY CASE WHEN status IN ('playing','paused','pausing','stopping','control_failed','running') "
-                "THEN 0 ELSE 1 END, created_at DESC LIMIT 50", allowed_nodes))
-        for item in schedules + jobs:
+            where = f"WHERE node IN ({placeholders})"
+            schedules = page('schedules', '*', where, scope, 'next_at,id')
+            jobs = page('jobs', '*', where, scope, 'created_at DESC,id')
+            # Controls for active jobs must remain visible even while browsing old history.
+            active_jobs = self._rows(db.execute(f"SELECT * FROM jobs {where} AND status IN "
+                "('playing','paused','pausing','stopping','control_failed','running') ORDER BY created_at,id", scope))
+            enabled = dict(db.execute('SELECT key,value FROM settings'))
+        for item in schedules + jobs + active_jobs:
             item["items"] = json.loads(item["items"])
-        return {"nodes": allowed_nodes, "timezone": self.clock.zone.key, "assets": assets, "sources": sources,
-                "schedules": schedules, "jobs": jobs, "playback_enabled": self.playback_enabled(),
-                "command_enabled": self.command_enabled(),
-                "can_manage_playback": set(self.nodes).issubset(allowed_nodes)}
+        return {"nodes": allowed_nodes, "selected_node": selected_node, "timezone": self.clock.zone.key,
+                "assets": assets, "sources": sources, "schedules": schedules, "jobs": jobs,
+                "active_jobs": active_jobs, "paging": paging,
+                "playback_enabled": enabled.get('playback_enabled') == '1',
+                "command_enabled": enabled.get('command_enabled') == '1',
+                "can_manage_playback": self.node_set.issubset(allowed_nodes)}
 
     def enqueue(self, node, name, items):
         if not self.playback_enabled():
             raise AudioError("Audio playback is disabled")
-        if node not in self.nodes:
+        if node not in self.node_set:
             raise AudioError("This node cannot play files stored on this host")
         self._validate_items(items)
         if not isinstance(name, str) or not 1 <= len(name.strip()) <= 80:
@@ -306,7 +335,7 @@ class AudioService:
 
     def create_schedule(self, node, name, items, recurrence, run_at=None, weekday=None, local_time=None,
                         kind="audio", command=None):
-        if node not in self.nodes:
+        if node not in self.node_set:
             raise AudioError("This node cannot play files stored on this host")
         if kind == "command":
             command = self._validate_command(node, command)
@@ -379,7 +408,8 @@ class AudioService:
             raise AudioError("Upload MP3, WAV, FLAC, OGG, Opus, M4A, or AAC audio")
         if not isinstance(name, str) or not 1 <= len(name.strip()) <= 100:
             raise AudioError("Audio file needs a name")
-        return await asyncio.to_thread(self._convert, Path(temp_path), name.strip(), extension, source)
+        async with self.conversion_slots:
+            return await asyncio.to_thread(self._convert, Path(temp_path), name.strip(), extension, source)
 
     def _ensure_segments(self, asset_id):
         """Rebuild disposable playback cache from backed-up originals, keeping IDs."""
@@ -555,10 +585,12 @@ class AudioService:
         return row
 
     def _due_schedules(self):
-        enabled = {"audio": self.playback_enabled(), "command": self.command_enabled()}
         now = datetime.now().timestamp()
         with self._db() as db:
-            due = self._rows(db.execute("SELECT * FROM schedules WHERE enabled=1 AND next_at<=?", (now,)))
+            db.execute("BEGIN IMMEDIATE")
+            flags = dict(db.execute("SELECT key,value FROM settings"))
+            enabled = {"audio": flags.get("playback_enabled") == "1", "command": flags.get("command_enabled") == "1"}
+            due = self._rows(db.execute("SELECT * FROM schedules WHERE enabled=1 AND next_at<=? ORDER BY next_at,id LIMIT 500", (now,)))
             for item in due:
                 status = "pending" if enabled.get(item["kind"], False) and now - item["next_at"] <= 300 else "missed"
                 db.execute("INSERT INTO jobs(id,name,node,items,status,created_at,scheduled_for,kind,command) VALUES(?,?,?,?,?,?,?,?,?)",
@@ -570,23 +602,52 @@ class AudioService:
                 else:
                     db.execute("UPDATE schedules SET enabled=0 WHERE id=?", (item["id"],))
 
-    def _claim_job(self, node):
-        if node not in self.nodes or node in self.controls:
-            return None
+    def _claim_jobs(self, only_node=None):
+        busy = {node for node, task in self.active.items() if not task.done()} | set(self.controls)
+        available = self.node_set - busy
+        if only_node is not None:
+            available &= {only_node}
+        slots = max(0, getattr(self.settings, 'max_active_jobs', 8) - len(busy))
+        if not available or not slots:
+            return []
+        claimed = []
         with self._db() as db:
+            # Claim under one write transaction, including enable checks. A
+            # simultaneous claimant cannot dispatch a job twice.
+            db.execute("BEGIN IMMEDIATE")
+            # Include persisted active claims, so concurrent claimers cannot
+            # overlap a node or exceed the host-wide cap before tasks are created.
+            busy.update(row[0] for row in db.execute("SELECT DISTINCT node FROM jobs WHERE status IN "
+                "('playing','paused','pausing','stopping','control_failed','running')"))
+            available -= busy
+            slots = max(0, getattr(self.settings, 'max_active_jobs', 8) - len(busy))
+            if not available or not slots:
+                return []
             now = datetime.now().timestamp()
             db.execute("UPDATE jobs SET status='missed',finished_at=?, "
                        "error='Scheduled start is more than five minutes late' "
-                       "WHERE node=? AND status='pending' AND scheduled_for IS NOT NULL AND scheduled_for<?",
-                       (now, node, now - 300))
-            row = db.execute("SELECT * FROM jobs WHERE node=? AND status='pending' "
-                             "AND ((kind='audio' AND ?=1) OR (kind='command' AND ?=1)) "
-                             "ORDER BY created_at,id LIMIT 1",
-                             (node, self.playback_enabled(), self.command_enabled())).fetchone()
-            if row:
+                       "WHERE status='pending' AND scheduled_for IS NOT NULL AND scheduled_for<?", (now, now - 300))
+            flags = dict(db.execute('SELECT key,value FROM settings'))
+            kinds = [k for k, flag in [('audio','playback_enabled'),('command','command_enabled')] if flags.get(flag) == '1']
+            if not kinds:
+                return []
+            # Windowing picks exactly one oldest job per eligible node. Only
+            # pending work is inspected, never every configured idle node.
+            marks = ','.join('?' for _ in available)
+            kind_marks = ','.join('?' for _ in kinds)
+            rows = db.execute(f"SELECT * FROM (SELECT jobs.*, ROW_NUMBER() OVER "
+                f"(PARTITION BY node ORDER BY created_at,id) AS node_rank FROM jobs "
+                f"WHERE status='pending' AND node IN ({marks}) AND kind IN ({kind_marks})) "
+                "WHERE node_rank=1 ORDER BY created_at,id LIMIT ?", (*sorted(available), *kinds, slots)).fetchall()
+            for row in rows:
                 db.execute("UPDATE jobs SET status=?,started_at=? WHERE id=?",
-                           ("running" if row["kind"] == "command" else "playing", datetime.now().timestamp(), row["id"]))
-        return dict(row) if row else None
+                           ('running' if row['kind'] == 'command' else 'playing', now, row['id']))
+                job = dict(row); job.pop('node_rank', None); claimed.append(job)
+        return claimed
+
+    def _claim_job(self, node):
+        jobs = self._claim_jobs(node)
+        return jobs[0] if jobs else None
 
     def _job_update(self, job_id, status=None, position=None, error=None):
         with self._db() as db:
@@ -642,7 +703,7 @@ class AudioService:
     async def control_job(self, node, job_id, action):
         if action == "resume" and not self.playback_enabled():
             raise AudioError("Enable audio playback before resuming")
-        if node not in self.nodes or action not in {"pause", "resume", "stop"}:
+        if node not in self.node_set or action not in {"pause", "resume", "stop"}:
             raise AudioError("Invalid playback control")
         control = self.controls.get(node)
         if not control or control["job"]["id"] != job_id:
@@ -890,18 +951,19 @@ class AudioService:
 
     async def run(self):
         self.initialize()
+        if not self.nodes:
+            # Remote-monitor-only hosts must not poll the queue or download news.
+            await asyncio.Future()
         if self.timeout_guard:
             await self.timeout_guard.recover(force=True)
         try:
             while True:
                 self._due_schedules()
-                for node in self.nodes:
-                    if node not in self.active:
-                        job = self._claim_job(node)
-                        if job:
-                            self.active[node] = asyncio.create_task(self._run_job(job))
-                    elif self.active[node].done():
+                for node, task in list(self.active.items()):
+                    if task.done():
                         self.active.pop(node)
+                for job in self._claim_jobs():
+                    self.active[job['node']] = asyncio.create_task(self._run_job(job))
                 now = datetime.now(self.clock.zone)
                 if (now.weekday() == 4 and now.hour >= self.settings.release_hour
                         and datetime.now().timestamp() - self.last_collect_attempt >= 1800

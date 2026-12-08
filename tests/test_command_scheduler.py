@@ -219,7 +219,7 @@ class CommandAPITest(unittest.TestCase):
                 payload = dict(node=59521, name='Weather', kind='command', command=WEATHER,
                                recurrence='daily', local_time='14:00')
                 async def json(self): return self.payload
-            r = Request(); mutate = server._AnnouncementsAddon__audio_mutation
+            r = Request(); mutate = server._AnnouncementsManager__audio_mutation
             with self.assertRaises(web.HTTPForbidden): asyncio.run(mutate(r))
             r.session = {'auth_sess': 'valid'}
             r.headers = {'Origin': 'https://evil.example'}
@@ -242,7 +242,7 @@ class CommandAPITest(unittest.TestCase):
             r.headers = {'Origin': 'https://radio.example'}
             self.assertEqual(asyncio.run(mutate(r)).status, 200)
             self.assertTrue(server.audio.command_enabled())
-            # Real add-in adapter, fake network transport. Exact user command.
+            # Real player adapter, fake network transport. Exact user command.
             ami = AsyncMock()
             with patch('asl_allmon.announcements.audio_tot.ami_command', return_value=ami):
                 asyncio.run(server.audio.command_dispatch(59521, WEATHER))

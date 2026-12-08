@@ -1,6 +1,0 @@
-#!/bin/sh
-set -e
-if [ "$1" = remove ]; then
-    deb-systemd-invoke restart allmon3.service >/dev/null || true
-fi
-#DEBHELPER#

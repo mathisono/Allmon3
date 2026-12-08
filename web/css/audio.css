@@ -29,3 +29,32 @@
 
 /* Long command paths remain readable without widening the mobile panel. */
 #audio-schedules, #audio-jobs { overflow-wrap: anywhere; }
+
+/* Match the Logs disclosure header to Audio Player & Scheduler. */
+#logs-manager {
+    border: 0 !important;
+    padding: 0 .75rem !important;
+}
+#logs-title {
+    cursor: pointer;
+    padding: .75rem 1rem;
+    border: 1px solid #dee2e6;
+    border-radius: .375rem;
+    background: #f8f9fa;
+    margin-bottom: 1rem !important;
+}
+#logs-title:hover { background: #e9ecef; }
+#logs-title:focus-visible { outline: 3px solid #0d6efd; outline-offset: 2px; }
+
+/* Keep both disclosure titles at the Scheduler's responsive heading size. */
+#audio-title h2,
+#logs-title {
+    font-size: calc(1.275rem + .3vw);
+}
+@media (min-width: 1200px) {
+    #audio-title h2,
+    #logs-title { font-size: 1.5rem; }
+}
+/* The Logs summary otherwise enlarges its arrow with the heading text. */
+#audio-title::marker,
+#logs-title::marker { font-size: .875rem; }
