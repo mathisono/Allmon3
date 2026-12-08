@@ -1,0 +1,6 @@
+Allmon3 1.7.0-1.deb13+favorites2: local Favorites hotfix for KJ6DZB-6.
+Base: vendor allmon3 1.7.0-1.deb13, source tag 1.7.0 / 6405c74.
+Only Favorites-related application files, systemd state directory, postinst directory creation, and these package metadata/docs changed.
+Source delta: favorites-hotfix.patch.gz. Tests: four Python tests, three JavaScript tests.
+The old node-route finally return was removed to preserve HTTP authorization/error responses.
+Favorites data: /var/lib/allmon3/favorites.json; node and AMI configuration unchanged.

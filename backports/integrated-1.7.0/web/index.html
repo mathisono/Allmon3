@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<!--
+#
+# Copyright(C) 2023-2025 AllStarLink
+# Allmon3 and all components are Licensed under the AGPLv3
+# see https://raw.githubusercontent.com/AllStarLink/Allmon3/develop/LICENSE
+# Bootstrap libraries are licensed seaprately
+# SVG icons inline are from FontAwesome licensed under CC-BY-4.0
+#  create commons with attribution
+#
+-->
+<html lang="en">
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="AllStarLink">
+    <title>Allmon3</title>
+
+	<!-- CSS -->
+	<link href="css/bootstrap.min.css?v=1.7.0-1.deb13+favorites3+audio18+logs2" rel="stylesheet" crossorigin="anonymous">
+    <link href="css/main.css?v=1.7.0-1.deb13+favorites3+audio18+logs2" rel="stylesheet">
+    <link href="css/custom.css?v=1.7.0-1.deb13+favorites3+audio18+logs2" rel="stylesheet">
+
+    <!-- Favicons -->
+	<link rel="apple-touch-icon" href="img/favicons/favicon-180x180.png" type="image/png" sizes="180x180">
+	<link rel="icon" href="img/favicons/favicon-32x32.png" sizes="32x32" type="image/png">
+	<link rel="icon" href="img/favicons/favicon-16x16.png" sizes="16x16" type="image/png">
+	<link rel="icon" href="img/favicons/favicon.ico" type="image/png">
+
+</head>
+
+<body>
+
+<!-- SVG Symbols -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+	<symbol id="settings" fill="currentColor" viewBox="0 0 16 16">
+		<path d="M7.068.727c.243-.97 1.62-.97 1.864 0l.071.286a.96.96 0 0 0 1.622.434l.205-.211c.695-.719 1.888-.03 1.613.931l-.08.284a.96.96 0 0 0 1.187 1.187l.283-.081c.96-.275 1.65.918.931 1.613l-.211.205a.96.96 0 0 0 .434 1.622l.286.071c.97.243.97 1.62 0 1.864l-.286.071a.96.96 0 0 0-.434 1.622l.211.205c.719.695.03 1.888-.931 1.613l-.284-.08a.96.96 0 0 0-1.187 1.187l.081.283c.275.96-.918 1.65-1.613.931l-.205-.211a.96.96 0 0 0-1.622.434l-.071.286c-.243.97-1.62.97-1.864 0l-.071-.286a.96.96 0 0 0-1.622-.434l-.205.211c-.695.719-1.888.03-1.613-.931l.08-.284a.96.96 0 0 0-1.186-1.187l-.284.081c-.96.275-1.65-.918-.931-1.613l.211-.205a.96.96 0 0 0-.434-1.622l-.286-.071c-.97-.243-.97-1.62 0-1.864l.286-.071a.96.96 0 0 0 .434-1.622l-.211-.205c-.719-.695-.03-1.888.931-1.613l.284.08a.96.96 0 0 0 1.187-1.186l-.081-.284c-.275-.96.918-1.65 1.613-.931l.205.211a.96.96 0 0 0 1.622-.434l.071-.286zM12.973 8.5H8.25l-2.834 3.779A4.998 4.998 0 0 0 12.973 8.5zm0-1a4.998 4.998 0 0 0-7.557-3.779l2.834 3.78h4.723zM5.048 3.967c-.03.021-.058.043-.087.065l.087-.065zm-.431.355A4.984 4.984 0 0 0 3.002 8c0 1.455.622 2.765 1.615 3.678L7.375 8 4.617 4.322zm.344 7.646.087.065-.087-.065z"/>
+	</symbol>
+	<symbol id="bubble-chart" fill="currentColor" viewBox="0 0 16 16">
+		<path fill-rule="evenodd" d="M6 3.5A1.5 1.5 0 0 1 7.5 2h1A1.5 1.5 0 0 1 10 3.5v1A1.5 1.5 0 0 1 8.5 6v1H14a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-1 0V8h-5v.5a.5.5 0 0 1-1 0V8h-5v.5a.5.5 0 0 1-1 0v-1A.5.5 0 0 1 2 7h5.5V6A1.5 1.5 0 0 1 6 4.5v-1zm-6 8A1.5 1.5 0 0 1 1.5 10h1A1.5 1.5 0 0 1 4 11.5v1A1.5 1.5 0 0 1 2.5 14h-1A1.5 1.5 0 0 1 0 12.5v-1zm6 0A1.5 1.5 0 0 1 7.5 10h1a1.5 1.5 0 0 1 1.5 1.5v1A1.5 1.5 0 0 1 8.5 14h-1A1.5 1.5 0 0 1 6 12.5v-1zm6 0a1.5 1.5 0 0 1 1.5-1.5h1a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5v-1z"/>
+	</symbol>
+	<symbol id="identity" fill="currentColor" viewBox="0 0 16 16">
+		<path d="M12 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm-1 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm-3 4c2.623 0 4.146.826 5 1.755V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-1.245C3.854 11.825 5.377 11 8 11z"/>
+	</symbol>
+	<symbol id="details" fill="currentColor" viewBox="0 0 16 16">
+		<path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0zM9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1zm.5 10v-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm-2.5.5a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-1zm-3 0a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-1z"/>
+	</symbol>
+	<symbol id="node" fill="currentColor" viewBox="0 0 16 16">
+		<path d="M2 2a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h5.5v3A1.5 1.5 0 0 0 6 11.5H.5a.5.5 0 0 0 0 1H6A1.5 1.5 0 0 0 7.5 14h1a1.5 1.5 0 0 0 1.5-1.5h5.5a.5.5 0 0 0 0-1H10A1.5 1.5 0 0 0 8.5 10V7H14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H2zm.5 3a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zm2 0a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1z"/>
+	</symbol>
+	<symbol id="link-45" fill="currentColor" viewBox="0 0 16 16">
+		  <path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1.002 1.002 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4.018 4.018 0 0 1-.128-1.287z"/>
+		  <path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243L6.586 4.672z"/>
+	</symbol>
+	<symbol id="disconnect" fill="currentColor" viewBox="0 0 448 512">i
+		<path d="M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64zm79 143c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z"/>
+	</symbol>
+	<symbol id="ban" fill="currentColor" viewBox="0 0 448 512">i
+		<path d="M367.2 412.5L99.5 144.8C77.1 176.1 64 214.5 64 256c0 106 86 192 192 192c41.5 0 79.9-13.1 111.2-35.5zm45.3-45.3C434.9 335.9 448 297.5 448 256c0-106-86-192-192-192c-41.5 0-79.9 13.1-111.2 35.5L412.5 367.2zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256z"/>
+	</symbol>
+</svg>
+
+<header class="navbar navbar-dark sticky-top flex-md-nowrap p-0">
+  <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3 fs-6" href="index.html"><img id="header-banner-img" class="header-banner-img" src="img/asl-banner-logo.png" alt="asl-logo"></a> <!--configparam name -->
+  <button id="collapse-navbar-button" class="navbar-toggler position-absolute d-md-none collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div id="navbar-midbar" class="navbar-midbar d-none d-sm-block"></div>
+  <div id="navbar-right" class="navbar-right"></div>
+</header>
+
+<!-- Begin Login Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel"
+	 aria-hidden="true" data-bs-backdrop="static" data-bs-target="#staticBackdrop">
+	<div class="modal-dialog">
+		<form id="loginBox" onsubmit="doLogin(); return false;">
+		<div id="login-modal-content" class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="loginModalLabel">Login</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div id="login-modal-body" class="modal-body">
+				<div class="container-flex">
+					<div class="row align-items-center">
+						<div class="col-4 fw-bolder text-end">
+							<label for="user">Username</label>
+						</div>
+						<div class="col-6">
+							<input type="text" autocomplete="username" size="20" id="user" name="user"><br>
+						</div>
+					</div>
+					<div class="row align-items-center mt-2">
+						<div class="col-4 fw-bolder text-end">
+							<label for="pass">Password</label>
+						</div>
+						<div class="col-6">
+							<input type="password" autocomplete="current-password" size="20" id="pass" name="pass">
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="login-modal-footer" class="modal-footer mt-2">
+				<input type="hidden" id="login-action" name="action" value="login">
+				<button type="submit" class="btn btn-secondary">Login</button>
+				<button type="button" class="btn btn-secondary" onclick="clearLogin()" data-bs-dismiss="modal">Cancel</button>
+			</div>
+		</div>
+		</form>
+	</div>
+</div>
+<!-- End Login Modal -->
+
+<!-- Begin Logout Modal -->
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel"
+	 aria-hidden="true" data-bs-backdrop="static" data-bs-target="#staticBackdrop">
+	<div class="modal-dialog">
+		<form id="logoutBox">
+		<div id="logout-modal-content" class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="logoutModalLabel">Logout</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div id="logout-modal-body" class="modal-body">
+				Do you want to logout?
+				<input type="hidden" id="logout-action" name="action" value="logout">
+			</div>
+			<div id="logout-modal-footer" class="modal-footer">
+				<button type="button" class="btn btn-secondary" onclick="doLogout()">Logout</button>
+				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="clearLogout()">Cancel</button>
+			</div>
+		</div>
+		</form>
+	</div>
+</div>
+<!-- End Logout Modal -->
+
+<!-- Begin Command Modal -->
+<div class="modal fade" id="commandModal" tabindex="-1" aria-labelledby="commandModalTitleBox"
+	 aria-hidden="true" data-bs-backdrop="static" data-bs-target="#staticBackdrop">
+	<div class="modal-dialog modal-xl">
+		<div id="command-modal-content" class="modal-content modal-dialog-scrollable">
+			<div class="modal-header">
+				<h5 class="modal-title" id="commandModalTitleBox"></h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div id="command-modal-body" class="modal-body">
+			</div>
+			<div id="command-modal-footer" class="modal-footer">
+				<button id="cmd-exec-close" type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- End Command Modal -->
+
+<!-- Begin Main Page -->
+<div class="container-fluid">
+	<div class="row">
+		<nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+			<div class="position-sticky pt-3 sidebar-sticky">
+				<div class="d-grid gap-2 col-9 mx-auto my-2">
+					<a id="nav-home-button" class="btn btn-secondary" role="button">
+						<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="align-text-bottom" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+					Home
+					</a>
+				</div>
+				<div id="asl-node-navigation"></div>
+				<div class="d-grid gap-2 col-9 mx-auto my-2">
+					<button id="logs-navigation" class="btn btn-outline-secondary d-none" type="button" onclick="openLogsPanel()">Logs &amp; Connection Logging</button>
+					<button id="audio-navigation" class="btn btn-outline-secondary d-none" type="button"
+						onclick="document.getElementById('audio-manager').open = true; document.getElementById('audio-manager').scrollIntoView(); document.getElementById('audio-title').focus()">Audio Player &amp; Scheduler</button>
+				</div>
+				<hr>
+				<div id="login-out-region"></div>
+				<hr>
+				<div class="text-center text-wrap">
+					<img src="img/asl-sidebar-logo.png" alt="asl-logo"><br>
+					<b>Allmon v3</b><br>
+					<span style="color:red">1.7.0-1.deb13+favorites3+audio18+logs2</span>
+				</div>
+			</div>
+		</nav>
+
+		<main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+		<div id="asl-statmon-dashboard-area"></div>
+		<details id="audio-manager" class="container-fluid my-4 d-none" aria-labelledby="audio-title">
+			<summary id="audio-title" class="audio-toggle mb-3"><h2 class="h4 d-inline">Audio Player &amp; Scheduler</h2>
+                <label id="audio-master-label" class="audio-master-label" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">
+                    <input id="audio-master-enabled" type="checkbox" class="form-check-input" onchange="toggleAudioMaster()" disabled> Enable audio playback
+                </label>
+                <label id="command-master-label" class="audio-master-label" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">
+                    <input id="command-master-enabled" type="checkbox" class="form-check-input" onchange="toggleCommandMaster()" disabled> Enable Command playback
+                </label>
+            </summary>
+            <div id="audio-feedback" role="status" aria-live="polite"></div>
+            <section id="audio-playback-panel" class="card audio-playback-panel mb-3" aria-label="Stack name and playback controls">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label for="audio-node" class="form-label fw-bold">Target node</label>
+                            <select id="audio-node" class="form-select" onchange="renderAudioControls()"></select>
+                        </div>
+                        <div class="col-md-9">
+                            <label for="audio-stack-name" class="form-label fw-bold">Stack name / Announcement Text</label>
+                            <input id="audio-stack-name" class="form-control form-control-lg" maxlength="80" placeholder="Friday audio news" aria-describedby="audio-name-help">
+                        </div>
+                    </div>
+                    <p id="audio-name-help" class="small text-muted mt-2 mb-3">This name is spoken at the start and end of playback.</p>
+                    <div class="audio-playback-actions d-flex flex-wrap gap-2" role="group" aria-label="Playback controls">
+                        <button id="audio-queue" class="btn btn-primary" type="button" onclick="queueAudio()">Queue to play now</button>
+                        <button id="audio-pause" class="btn btn-outline-secondary" type="button" onclick="controlAudio('pause')" disabled>Pause</button>
+                        <button id="audio-stop" class="btn btn-outline-danger" type="button" onclick="controlAudio('stop')" disabled>Stop</button>
+                    </div>
+                    <p id="audio-playback-status" class="audio-playback-status mt-3 mb-0" role="status" aria-live="polite">No active playback.</p>
+                </div>
+            </section>
+            <div class="row g-3 mb-3">
+                <div class="col-lg-7"><section class="card h-100" aria-labelledby="audio-build-title"><div class="card-body">
+				<h3 id="audio-build-title" class="h5">Build a play stack</h3>
+				<p class="small text-muted">Items play in the order shown. The 15-second playback gap follows each segment. News sources use the latest collected episode.</p>
+				<div class="row g-2">
+					<div class="col-md-8"><select id="audio-add-item" class="form-select" aria-label="Audio item to add" aria-describedby="audio-stack-validation"></select></div>
+					<div class="col-md-4"><button class="btn btn-outline-primary" type="button" onclick="addAudioItem()">Add to stack</button></div>
+				</div>
+				<p id="audio-stack-validation" class="small text-danger mt-2 mb-0 d-none" role="alert">Add at least one selection to the stack before saving a schedule. Choose an item above, then click Add to stack.</p>
+				<ol id="audio-stack" class="list-group list-group-numbered my-3"></ol>
+                </div></section></div>
+                <div class="col-lg-5"><section class="card h-100" aria-label="Schedule audio or command"><div class="card-body">
+				<h3 class="h5">Schedule audio or command</h3>
+                <label for="audio-schedule-kind" class="form-label">Schedule type</label>
+                <select id="audio-schedule-kind" class="form-select mb-2" onchange="toggleAudioScheduleKind()">
+                    <option value="audio">Audio stack</option><option value="command">Command</option>
+                </select>
+                <p id="audio-schedule-help" class="small text-muted">Uses the Stack name and items shown here. Saving does not start playback.</p>
+                <div id="command-schedule-fields" class="d-none">
+                    <label for="command-name" class="form-label">Command schedule name</label>
+                    <input id="command-name" class="form-control mb-2" maxlength="80" placeholder="Say weather">
+                    <label for="command-text" class="form-label">Asterisk command</label>
+                    <input id="command-text" class="form-control mb-2" maxlength="512" spellcheck="false" aria-describedby="command-help" placeholder="rpt cmd NODE cmd /path/to/script">
+                    <p id="command-help" class="small text-muted">Use rpt cmd or rpt fun with the target node number selected above. The name is not spoken. Commands can transmit or change node state. Saving does not run the command; enable Command playback to run at its scheduled time.</p>
+                </div>
+				<div class="row g-2 align-items-end">
+					<div class="col-12"><label for="audio-recurrence" class="form-label">Repeat</label>
+						<select id="audio-recurrence" class="form-select" onchange="toggleAudioScheduleFields()">
+							<option value="once">Once</option><option value="daily">Daily</option><option value="weekly">Weekly</option>
+						</select></div>
+					<div id="audio-once-fields" class="col-12"><label for="audio-run-at" class="form-label">Date and time (<span class="audio-timezone">system timezone</span>)</label>
+						<input id="audio-run-at" type="datetime-local" step="1" aria-describedby="audio-time-help" class="form-control"></div>
+					<div id="audio-daily-fields" class="col-12 d-none">
+                        <label for="audio-daily-time" class="form-label">Time each day (<span class="audio-timezone">system timezone</span>)</label>
+                        <input id="audio-daily-time" type="time" step="1" aria-describedby="audio-time-help" class="form-control" value="14:00:00">
+                    </div>
+					<div id="audio-weekly-fields" class="col-12 d-none">
+						<label for="audio-weekday" class="form-label">Day and time (<span class="audio-timezone">system timezone</span>)</label>
+						<div class="input-group"><select id="audio-weekday" class="form-select">
+							<option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option>
+							<option value="3">Thursday</option><option value="4" selected>Friday</option>
+							<option value="5">Saturday</option><option value="6">Sunday</option>
+						</select><input id="audio-weekly-time" aria-label="Time each week" type="time" step="1" aria-describedby="audio-time-help" class="form-control" value="14:00:00"></div>
+					</div>
+					<div class="col-12"><p id="audio-time-help" class="small text-muted mb-2">Set hours, minutes, and seconds (HH:MM:SS). Starts are checked every second; queued work may delay playback.</p><button class="btn btn-outline-primary" type="button" onclick="scheduleAudio()">Save schedule</button></div>
+				</div>
+                </div></section></div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-lg-7"><section class="card h-100" aria-label="Audio library"><div class="card-body">
+                    <h3 class="h5">Audio library</h3>
+                    <label for="audio-upload" class="form-label">Upload audio</label>
+                    <div class="input-group mb-3">
+                        <input id="audio-upload" class="form-control" type="file" accept="audio/*,.mp3,.wav,.flac,.ogg,.opus,.m4a,.aac">
+                        <button class="btn btn-outline-primary" type="button" onclick="uploadAudio()">Upload &amp; convert</button>
+                    </div>
+                    <p class="small text-muted">Preview uploaded or collected audio here, then select it in Build a play stack above.</p>
+                    <div id="audio-library" class="audio-scroll"></div>
+                    <audio id="audio-preview" controls preload="none" class="w-100 mt-2" aria-label="Preview selected audio in this browser"></audio>
+                </div></section></div>
+                <div class="col-lg-5"><section class="card h-100" aria-label="Bulletin sources"><div class="card-body">
+                    <h3 class="h5">Bulletin sources</h3>
+                    <p class="small text-muted">Newsline and ARRL Audio News are checked Friday after 13:00 in <span class="audio-timezone">system timezone</span>. Refresh either one on demand. If this week's bulletin is unavailable, the selected node speaks a QST notice in its place.</p>
+                    <div id="audio-sources"></div>
+                </div></section></div>
+            </div>
+            <div class="row g-3">
+                <div class="col-lg-7"><h3 class="h5">Audio / command queue &amp; history</h3><div id="audio-jobs"></div></div>
+                <div class="col-lg-5"><h3 class="h5">Saved schedules</h3><div id="audio-schedules"></div></div>
+            </div>
+		</details>
+        <details id="logs-manager" style="scroll-margin-top:5rem" class="border rounded p-3 my-4 d-none">
+            <summary id="logs-title" class="h4 mb-0" tabindex="-1">Logs &amp; Connection Logging</summary>
+            <p class="text-muted mt-3">Review connection history and Asterisk diagnostics. Recording controls apply immediately and do not change radio links.</p>
+            <div id="logs-feedback" role="status" aria-live="polite"></div>
+            <section aria-labelledby="logs-recording-title" class="card mb-3"><div class="card-body">
+                <h3 id="logs-recording-title" class="h5">Connection recording by node</h3>
+                <div id="logs-node-controls" class="d-flex flex-wrap gap-4"></div>
+                <p class="small text-muted mt-2 mb-0">Turning recording off stops new CONNECT / DISCONNECT entries for that node. Existing history is kept. No audio is recorded. Failed attempts and shutdown disconnects may not appear in this log.</p>
+            </div></section>
+            <div class="row g-3 align-items-end mb-3">
+                <div class="col-md-4"><label for="logs-kind" class="form-label">Log</label>
+                    <select id="logs-kind" class="form-select"><option value="connections">Connection history · connectlog</option><option value="messages">Asterisk messages · messages.log</option></select></div>
+                <div class="col-md-3"><label for="logs-node" class="form-label">Local node</label><select id="logs-node" class="form-select"></select></div>
+                <div class="col-md-3"><label for="logs-limit" class="form-label">Recent lines</label><select id="logs-limit" class="form-select"><option>100</option><option selected>200</option><option>500</option><option>1000</option></select></div>
+                <div class="col-md-2"><button id="logs-refresh" class="btn btn-outline-primary w-100" type="button">Refresh</button></div>
+            </div>
+            <p id="logs-scope" class="small text-muted"></p>
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+                <input id="logs-search" class="form-control" style="max-width:28rem" type="search" aria-label="Search displayed log lines" placeholder="Search displayed lines…">
+                <div class="form-check form-switch"><input id="logs-auto" class="form-check-input" type="checkbox" role="switch"><label class="form-check-label" for="logs-auto">Auto-refresh every 5 seconds</label></div>
+                <button id="logs-download" class="btn btn-sm btn-outline-secondary" type="button" disabled>Download shown lines</button>
+            </div>
+            <p id="logs-read-status" class="small" role="status" aria-live="polite"></p>
+            <pre id="logs-output" class="border rounded p-3 bg-light" style="max-height:30rem;min-height:8rem;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;font-size:.85rem" tabindex="0" aria-label="Log contents">Open this panel to load logs.</pre>
+            <p class="small text-muted mb-0">Current files only, up to the latest 256 KiB per read. Connection history rotates weekly. Asterisk messages are shared across all nodes and remain enabled independently of these switches.</p>
+        </details>
+
+		</main>
+		<footer class="col-md-9 ms-sm-auto col-lg-10 px-md-4 my-2 px-3">
+			<hr>
+			<p>Copyright &copy; 2023-2025 AllStarLink<br>
+			Allmon3 is distributed under the terms of the <a href="https://raw.githubusercontent.com/AllStarLink/Allmon3/develop/LICENSE">AGPLv3</a></p>
+		</footer>
+	</div>
+</div>
+<!-- End Main Page -->
+
+<script src="js/bootstrap.bundle.min.js?v=1.7.0-1.deb13+favorites3+audio18+logs2" crossorigin="anonymous"></script>
+<script src="js/functions.js?v=1.7.0-1.deb13+favorites3+audio18+logs2" crossorigin="anonymous"></script>
+<script src="js/commands.js?v=1.7.0-1.deb13+favorites3+audio18+logs2" crossorigin="anonymous"></script>
+<script src="js/audio.js?v=1.7.0-1.deb13+favorites3+audio18+logs2" crossorigin="anonymous"></script>
+<script src="js/logs.js?v=1.7.0-1.deb13+favorites3+audio18+logs2"></script>
+<script src="js/index.js?v=1.7.0-1.deb13+favorites3+audio18+logs2" crossorigin="anonymous"></script>
+</body>
+</html>

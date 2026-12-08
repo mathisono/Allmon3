@@ -1,0 +1,189 @@
+{
+  "package": "1.7.0-1.deb13+favorites3+audio18+logs2",
+  "files": {
+    "source/asl_allmon/favorites/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/favorites/__init__.py",
+      "sha256": "bbda64b7ad0bc717998d806bd01d1eb1dbecbc757417bcddfea598afdc321324"
+    },
+    "source/asl_allmon/ami_parser/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/ami_parser/__init__.py",
+      "sha256": "ca36145006c94a0f2ae300268fdca3c86864793a99132f768d73d9f74d50c7f1"
+    },
+    "source/asl_allmon/node_configs/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/node_configs/__init__.py",
+      "sha256": "f9bb8b0a362e2db122c1cbce37e730796fede21cfd0b4a50a202aec0294e7ba7"
+    },
+    "source/asl_allmon/ws_broadcaster/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/ws_broadcaster/__init__.py",
+      "sha256": "f68d0ccc326df74a9c6f6f9012fe390a4aee80bd0f25789ed8c2bafdfae4de76"
+    },
+    "source/asl_allmon/allmon3_ws_cmd/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/allmon3_ws_cmd/__init__.py",
+      "sha256": "88467cd9f1182f20fc5df9ae5cb50eaabe71bd60767bcdd37909929455284a45"
+    },
+    "source/asl_allmon/allmon3_ws_voter/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/allmon3_ws_voter/__init__.py",
+      "sha256": "ae52227ec585bc3be9b39b46ad9db30df7b2713d339b57d1c8594f4e5cfe20c9"
+    },
+    "source/asl_allmon/node_db/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/node_db/__init__.py",
+      "sha256": "472cdb101376a114201a207b09373e1295743697ed9defa2b439057b09a865c3"
+    },
+    "source/asl_allmon/logs/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/logs/__init__.py",
+      "sha256": "1241d0830dc2c7ff180c7cf3aa2c905e4ba9e4ffba51d37ead2c76ec1c663d0c"
+    },
+    "source/asl_allmon/allmon3_ws_status/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/allmon3_ws_status/__init__.py",
+      "sha256": "91b1f74588006b4087bd0564f82975568efaf620bde669d25e56101a1654bb8d"
+    },
+    "source/asl_allmon/security/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/security/__init__.py",
+      "sha256": "d1d449843f92f913d1ee34c10be48e81a538b9b368df748bc70d4fbb746fddb6"
+    },
+    "source/asl_allmon/audio/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/audio/__init__.py",
+      "sha256": "06de914762131eecb44274cefde876f401e8497980158b4e6878f7a9665ca6e8"
+    },
+    "source/asl_allmon/allmon3_server/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/allmon3_server/__init__.py",
+      "sha256": "ec0309f66ec1908eb1f70bf58d0f42647a43625935edc20eba73fc08dfdf6964"
+    },
+    "source/asl_allmon/web_configs/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/web_configs/__init__.py",
+      "sha256": "a97629e2d81c5d42c4fb251dca4dd006417f7021b8eac5eebf1d1a286dd167fa"
+    },
+    "source/asl_allmon/audio_tot/__main__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/audio_tot/__main__.py",
+      "sha256": "45c09cd3222d1b565a241a1f5ca09b1d26d207495835a454e9bfaaa3f5e88e40"
+    },
+    "source/asl_allmon/audio_tot/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/audio_tot/__init__.py",
+      "sha256": "a777ff55fcae49b1fd4b12c031883357ce0be85423a1bd93058260dee64aa82b"
+    },
+    "source/asl_allmon/ami_conn/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/ami_conn/__init__.py",
+      "sha256": "6908c7ca5ae34799bba45b667851424e7cbc17c587b0e03d08d95cfdbfed8b76"
+    },
+    "source/asl_allmon/speech/__main__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/speech/__main__.py",
+      "sha256": "4ce74607468d01a09ef3fb69d0588257e1af6dd8f666963a4b05cadaa1263e9e"
+    },
+    "source/asl_allmon/speech/__init__.py": {
+      "installed_path": "/usr/lib/python3/dist-packages/asl_allmon/speech/__init__.py",
+      "sha256": "458851cb5ae66664df9be6a4ad42b7538f1e27f239086debe80fbf49660937e3"
+    },
+    "source/helpers/connection-log": {
+      "installed_path": "/usr/lib/allmon3/connection-log",
+      "sha256": "08521da69871298bd2f92e0267f86711d4f175da4dd1fd616203fa5c0bfc25c1"
+    },
+    "source/helpers/log-reader": {
+      "installed_path": "/usr/lib/allmon3/log-reader",
+      "sha256": "472a8752fb675a9140b42557817226f5e54cc6c3d05d96b815c1030abb58084d"
+    },
+    "web/index.html": {
+      "installed_path": "/usr/share/allmon3/index.html",
+      "sha256": "16466f8e540ec283e929596b0750b5a92983506cdd55116dfe5c9529b10c8034"
+    },
+    "web/voter.html": {
+      "installed_path": "/usr/share/allmon3/voter.html",
+      "sha256": "8567f8e695804ec43afa480bf0fb10342b3faf5b093057b698c14ccf6fab5572"
+    },
+    "web/img/asl-sidebar-logo.png": {
+      "installed_path": "/usr/share/allmon3/img/asl-sidebar-logo.png",
+      "sha256": "d09dc2b18d35304614de640e87784290bdb16daa64816a963afb6fe29757addf"
+    },
+    "web/img/AllstarLink-StarBlack.png": {
+      "installed_path": "/usr/share/allmon3/img/AllstarLink-StarBlack.png",
+      "sha256": "a9f8da3a99b0d0684ce3be9ce5f0a635d2223d77607f4b03c8ce6d0b0be2ce60"
+    },
+    "web/img/asl-banner-logo.png": {
+      "installed_path": "/usr/share/allmon3/img/asl-banner-logo.png",
+      "sha256": "af283e6fd47c0802202dbcf4bc5c0a903c392b0468bd678d9f0aaae99e2cb976"
+    },
+    "web/img/AllstarLink-StarWhite.png": {
+      "installed_path": "/usr/share/allmon3/img/AllstarLink-StarWhite.png",
+      "sha256": "c346bd2487110c08b4627547b73b67f4c0e6d9397acc30f982f2e6de22bb085d"
+    },
+    "web/js/voter.js": {
+      "installed_path": "/usr/share/allmon3/js/voter.js",
+      "sha256": "12fa279532e044be4348d75265ccb70b9a437ce9c46dc5e91939a45e65af0962"
+    },
+    "web/js/functions.js": {
+      "installed_path": "/usr/share/allmon3/js/functions.js",
+      "sha256": "c65574ee7c988fa5be0d30dcabfb79d03e096aad00a8a94cefd69b012717b2e1"
+    },
+    "web/js/logs.js": {
+      "installed_path": "/usr/share/allmon3/js/logs.js",
+      "sha256": "05e51ca4ada1b213df3ceb6af31e3dd2bc29a756fc2eec7c14fa45269e1fd496"
+    },
+    "web/js/bootstrap.bundle.min.js": {
+      "installed_path": "/usr/share/allmon3/js/bootstrap.bundle.min.js",
+      "sha256": "20d2bf97302ad6d8cbc08e0ba6194ad4988a876ecf0c5cbea122c2730a3fc47b"
+    },
+    "web/js/index.js": {
+      "installed_path": "/usr/share/allmon3/js/index.js",
+      "sha256": "f724e38369cfcdfe02fc2a45d9765693489599231a7d19f23ceb6f16b2dd994a"
+    },
+    "web/js/commands.js": {
+      "installed_path": "/usr/share/allmon3/js/commands.js",
+      "sha256": "d182f80717e2cb0aa323279bd063ce1a8529bb88c03895050fc9d0f2507f7c83"
+    },
+    "web/js/audio.js": {
+      "installed_path": "/usr/share/allmon3/js/audio.js",
+      "sha256": "ee9a4b72800c3e30576e28a279c1d89af615ba995dab89033456530807548737"
+    },
+    "web/css/bootstrap.min.css": {
+      "installed_path": "/usr/share/allmon3/css/bootstrap.min.css",
+      "sha256": "e28e5245d5c740251d64cf20add4a8406a0d90fd795bf698938f73c81286da27"
+    },
+    "web/css/main.css": {
+      "installed_path": "/usr/share/allmon3/css/main.css",
+      "sha256": "2596dc7a054c69fc6f2e27fa5e47a26188dcdb82350f72636e81eebf4e2746b3"
+    },
+    "web/img/favicons/favicon-16x16.png": {
+      "installed_path": "/usr/share/allmon3/img/favicons/favicon-16x16.png",
+      "sha256": "b35463c78cca55a509792ea66432e10d23a56fc0b5c7945935cc4bc86d90f838"
+    },
+    "web/img/favicons/favicon-512x512.png": {
+      "installed_path": "/usr/share/allmon3/img/favicons/favicon-512x512.png",
+      "sha256": "87432ceaccdc1e6d4c328831252311d6f401905147c5491f56e330cb940b629a"
+    },
+    "web/img/favicons/favicon.ico": {
+      "installed_path": "/usr/share/allmon3/img/favicons/favicon.ico",
+      "sha256": "00906bee20c52e24facdc200fa228dad99fc10958f6e25be2cb60c6ed7782296"
+    },
+    "web/img/favicons/favicon-180x180.png": {
+      "installed_path": "/usr/share/allmon3/img/favicons/favicon-180x180.png",
+      "sha256": "6ca1bbc3a0846dd318122cb7015f1db7206837510bda71e88db8991df6aad2e8"
+    },
+    "web/img/favicons/favicon-32x32.png": {
+      "installed_path": "/usr/share/allmon3/img/favicons/favicon-32x32.png",
+      "sha256": "f7bf5b7d06afb6b8fdd6b7e0789d2ece58605b26a2c73e41a13dc749fd85aa8e"
+    },
+    "web/img/favicons/favicon-192x192.png": {
+      "installed_path": "/usr/share/allmon3/img/favicons/favicon-192x192.png",
+      "sha256": "7a1b6363a7d670274bc7e05b830b744878016395617f0796320ee417d1deaedf"
+    },
+    "systemd/allmon3-audio-tot-recovery.timer": {
+      "installed_path": "/usr/lib/systemd/system/allmon3-audio-tot-recovery.timer",
+      "sha256": "a9c321c5c24c14afe72840953e4b7aacd2cb958c254fb4fc819af9fbcf82b62e"
+    },
+    "systemd/allmon3.service": {
+      "installed_path": "/usr/lib/systemd/system/allmon3.service",
+      "sha256": "9d5c351c4aaacaf77dc7dbbe6ea6c2642f2e07ed87e6cfa376419db81c966097"
+    },
+    "systemd/allmon3-audio-tot-recovery.service": {
+      "installed_path": "/usr/lib/systemd/system/allmon3-audio-tot-recovery.service",
+      "sha256": "720e908975c055d6fc9f8acfd91ff3953f766187be10a11f8458c1923886039c"
+    },
+    "source/allmon3": {
+      "installed_path": "/usr/bin/allmon3",
+      "sha256": "03cdb39475bca0d729d1f33e7800ae3daf0ecfc82df22eb41f0d9d9bc3a57399"
+    },
+    "conf/custom.css": {
+      "installed_path": "/etc/allmon3/custom.css",
+      "sha256": "48580b4f737a1ef5cce4175dd3137b78c9115d8e8010d06424537f5bfa835774"
+    }
+  }
+}

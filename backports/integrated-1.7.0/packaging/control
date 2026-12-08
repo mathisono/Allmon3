@@ -1,0 +1,14 @@
+Package: allmon3
+Version: 1.7.0-1.deb13+favorites3+audio18+logs2
+Architecture: all
+Maintainer: Jason McCormick <jason@mfamily.org>
+Installed-Size: 4675
+Depends: python3-argon2, python3, adduser, python3-aiohttp, python3-aiohttp-session, python3-websockets, ffmpeg, espeak-ng, sudo
+Recommends: apache2 | httpd
+Section: hamradio
+Priority: optional
+Homepage: https://github.com/AllStarLink/Allmon3
+Description: Web monitoring interface for AllStarLink
+ application. Allmon3 is the next generation of
+ the venerable Allmon2 that is rewritten for
+ performance, scalability, and responsiveness.

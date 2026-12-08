@@ -1,3 +1,9 @@
+> **Preservation branch:** The latest submitted scheduler/add-in proposal remains at
+> the repository root. The exact combined Audio Player & Scheduler and Logs &
+> Connection Logging deployment, including the later matching-header CSS, is
+> archived in [backports/integrated-1.7.0](backports/integrated-1.7.0/README.md).
+> This archive does not reopen the closed upstream PRs.
+
 # Allmon3
 
 ![GitHub](https://img.shields.io/github/license/AllStarLink/Allmon3)

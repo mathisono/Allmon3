@@ -1,0 +1,11 @@
+/etc/allmon3/allmon3.ini
+/etc/allmon3/custom.css
+/etc/allmon3/menu.ini.example
+/etc/allmon3/nginx.conf
+/etc/allmon3/user-restrictions
+/etc/allmon3/users
+/etc/allmon3/web.ini
+/etc/apache2/conf-available/allmon3.conf
+/etc/sudoers.d/allmon3-logs
+/etc/allmon3/logging-nodes.json
+/etc/allmon3/speech.ini

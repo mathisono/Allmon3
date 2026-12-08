@@ -1,0 +1,331 @@
+# Allmon3
+
+![GitHub](https://img.shields.io/github/license/AllStarLink/Allmon3)
+
+![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54) ![Bootstrap](https://img.shields.io/badge/bootstrap-%23563D7C.svg?style=for-the-badge&logo=bootstrap&logoColor=white)
+
+Allmon is the standard web-based monitoring and management for the AllStarLink
+application. Allmon3 is the next generation of the venerable Allmon2 that is
+rewritten for performance, scalability, and responsiveness.
+
+## Design Goals
+Allmon3 features and functionality shall be governed by the following guidelines:
+
+* Use of modern web responsive design for usability on all device form factors and screen sizes
+* Clear separation between long-running tasks and client-based display updates
+* Permit reduced workload on potentially slow repeater site links by cleanly supporting the ability to run only the pollers on the device controlling the repeater and run the dashboard in the cloud; easy prevention of unnecessary web traffic, spidering, etc.
+* Prioritization of the common use cases of AllStarLink for feature enhancements
+
+## Community
+All code of Allmon3 not otherwise licensed (e.g., Bootstrap, etc.) is licensed
+under the [GNU Affero General Public License v3](https://www.gnu.org/licenses/why-affero-gpl.html).
+The choice of the AGPLv3 promotes giving back to the amateur radio and
+ASL communities.
+
+## Quickstart
+
+Allmon3 is only supported on Debian 12 and 13 (or the Raspbian/Raspberry Pi OS
+equivalent - e.g. "Raspbian 12").
+
+Support for Debian 10 and Debian 11 ended with the release of AllStarLink v3
+and Allmon3 v1.3.0. The last supported version is 1.2.1 which can be
+observed at [branch 1.2.1](https://github.com/AllStarLink/Allmon3/tree/rel_1_2_1).
+
+### Install
+1. If not running an a system already running AlLStarLink software, install
+the ASL software repository:
+
+#### Debian 12
+    ```bash
+    cd /tmp
+    wget https://repo.allstarlink.org/public/asl-apt-repos.deb12_all.deb
+    sudo dpkg -i asl-apt-repos.deb12_all.deb
+    sudo apt update
+    ```
+
+#### Debian 13
+    ```bash
+    cd /tmp
+    wget https://repo.allstarlink.org/public/asl-apt-repos.deb12_all.deb
+    sudo dpkg -i asl-apt-repos.deb12_all.deb
+    sudo apt update
+    ```
+
+2. Install allmon3:
+
+```bash
+apt install allmon3
+```
+
+### Configure Allmon
+
+1. Edit `/etc/allmon3/allmon3.ini` for the basic node configuration as explained in the file.
+
+2. Edit `/etc/allmon3/web.ini` as desired.
+
+In the link command dialog, select a saved node from the Favorites dropdown to
+fill the Node # field. Enter a node number and a favorite name, then use **Save
+favorite** to add it. Select a favorite to rename it, change its node ID, or
+delete it. **New** clears the selection so you can save another favorite.
+Saving a favorite does not connect to that node; use **Execute** to connect.
+Favorites are shared among Allmon3 users with access to the same local node and
+are saved per local node in `/var/lib/allmon3/favorites.json`. The Allmon3
+service needs write access to that directory; the Debian package and systemd
+unit set it up automatically. For a manual installation, create the directory
+owned by the account running Allmon3. Use `--favoritesconfig PATH` to choose a
+different writable file.
+
+3. Set a password for the default user allmon3:
+```
+allmon3-passwd allmon3
+```
+
+4. Enable and restart the services
+```
+systemctl enable allmon3
+systemctl restart allmon3
+
+```
+
+5. Open your web browser to the IP or hostname - for example: http://192.0.2.10/allmon3/
+
+### Audio player and schedules
+
+After logging in, open **Audio & schedule** on the main page. Select **Play on
+node** before uploading, queueing, or scheduling. The dropdown lists only
+configured nodes with Asterisk on the Allmon3 machine, filtered by the user's
+existing per-node command permissions. Audio files must be on the Asterisk
+machine for `rpt playback` to find them. If the local AMI connection uses the
+machine's LAN IP and is not detected automatically, list the affected node IDs
+under `[web]` in `/etc/allmon3/web.ini`:
+
+```ini
+AUDIO_LOCAL_NODES=1999,2000
+```
+
+Only list nodes that run on the **same filesystem** as Allmon3. Restart
+Allmon3 after changing this setting. A remote Asterisk host needs separate
+file delivery and is not offered by this version of the player.
+
+Upload an MP3, WAV, FLAC, OGG, Opus, M4A, or AAC file (100 MB and 60 minutes
+maximum). Allmon3 uses `ffmpeg` and `ffprobe` to make 8 kHz mono µ-law audio,
+keeps the source for browser preview, and stores playback segments in
+`/var/cache/allmon3/audio/`. Uploaded files and queue/schedule data live in
+`/var/lib/allmon3/`. Install `ffmpeg` and `espeak-ng` separately for a source
+installation; the Debian package declares them as dependencies.
+
+Add any uploaded file or the **latest** Amateur Radio Newsline/ARRL Audio News
+source to the ordered stack. Move or remove items, give the stack a name, then
+queue it immediately or save a one-time or weekly schedule. One-time dates use
+the browser's local timezone; weekly schedules use Pacific time. Queue and
+schedules survive service restarts. A run missed by more than five minutes
+while Allmon3 is offline is recorded as **missed** rather than transmitted on
+restart. You can remove a pending job or delete a schedule from the page.
+
+The news sources are collected Friday after 1 PM Pacific, or with **Refresh**.
+Allmon3 checks the publisher's edition date and refuses to play a cached
+bulletin from an older week when a new one is expected. Some weeks have no
+ARRL edition. If a current bulletin cannot be downloaded or verified, Allmon3
+speaks **“Q S T. No new file is available this week.”** on the selected node,
+then continues the stack. The job is marked **substituted**, with the cause in
+its status, instead of airing an old edition. A saved source item uses the
+latest verified edition at playback time;
+choosing a dated library entry instead pins that exact file.
+
+Each file is dispatched as segments of at most 150 seconds with fifteen seconds
+between commands. Confirm that your repeater actually unkeys between segments
+and that its timeout timer, IDs, and link audio behave as intended before
+using a long unattended schedule. **Done** means the playback commands were
+sent and their expected duration elapsed; it does not verify off-air audio.
+The first implementation does not stop an already playing job or delete old
+library files, so monitor disk space if you upload many recordings.
+
+On this KJ6DZB-6 backport, audio jobs temporarily disable the local AllStar
+transmit timeout starting immediately before their first audio command. The
+previous enabled state is restored when the job finishes or fails; an already
+disabled timer is left disabled. This uses app_rpt COP 8 / COP 7, which may
+announce **TOTDIS / TOTENA** at job start/end. It does not change the configured
+three-minute timer or the remote repeater's timeout.
+
+A durable recovery journal is written before disabling protection. Startup and
+service-stop recovery restore owned overrides, and an independent systemd timer
+checks for stale leases every 15 seconds. Leases expire 30 seconds after the
+current segment's expected duration; if the service is killed or stalls, the
+watchdog restores protection within about 45 seconds after that expected end,
+provided Asterisk/AMI is reachable. Recovery failures retain the journal and
+block further playback; retries continue. If an operator changes the app_rpt
+system state during a job, recovery waits for the original state rather than
+altering another state's protection. Do not change system states during playback.
+
+Playback completion remains command dispatch plus calculated audio duration,
+not RF reception or a confirmed Asterisk telemetry queue drain. Long network
+fetches between stack items can expire a lease and fail the job rather than
+leave protection bypassed indefinitely. The existing 150-second segmentation
+and fifteen-second gaps are used; the repeater must actually unkey to reset
+its independent timeout. No node RF settings are changed by this feature.
+
+
+# Configuration
+
+## Node and Daemon Configuration
+The stock configuration files are always available at `/usr/share/doc/allmon3/`
+for recovery and documentation.
+
+Edit `/etc/allmon3/allmon3.ini` for at least one ASL AMI interface.
+
+Here's an example for monitoring three ASL Nodes:
+```
+[50815]
+host=172.17.16.36
+user=admin
+pass=password
+
+[460180]
+host=172.17.16.217
+user=admin
+pass=password
+
+[48496]
+host=208.167.248.86
+user=admin
+pass=password
+voter=y
+votertitle=Megavoter
+```
+
+After changing `allmon3.ini` the service `allmon3` must be restarted - `systemctl restart allmon3`.
+
+## Usernames / Passwords for the Site
+Usernames and passwords are stored in `/etc/allmon3/users`.
+The default-configured username and password combination is `allmon3 / password`.
+**You *must* change this**.
+
+Allmon3's user database is managed by `allmon3-passwd`. Adding a new user
+or editing an existing user is the same command. If the user does not exist,
+it will be added. If the user does exist, the password will be updated.
+To add or edit a user's password:
+```
+$ allmon3-passwd allmon3
+Enter the password for allmon3: password
+Confirm the password for allmon3: password
+$
+```
+
+That's all there is to it. The `/etc/allmon3/users` file is readable to see that the
+Argon2 hash changed for the user.
+
+Deleting a user is simply adding the `--delete` flag to the command:
+
+```
+$ allmon3-passwd --delete allmon3
+```
+
+After changing a user password, the allmon3 damon must be reloaded
+with `systemctl reload allmon3`.
+
+## Per-Node Restrictions for Users
+Allmon3 implements a lightweight access control system to restrict commands
+from certain users to certain nodes. Restrictions are configured in
+`/etc/allmon3/user-restrictions`. Given that the average use case is
+all users have similar access, the access control is implemented in
+a named-restrictions model for least configuration complexity.
+
+The logic is as follows when checking the restricted access list:
+
+1. If the user is not listed in `user-restrictions` at all
+than the user is permitted commands on all configured nodes.
+
+2. If the user is listed in `user-restrictions` and is listed
+as restricted to the node being commanded, the user is permitted
+to issue the command.
+
+3. If the user is listed in `user-restrictions` but the node
+is not listed for that user, the user is prohibited from
+issuing the command.
+
+The format of the `user-restrictions` file is:
+
+```
+user1 | NODE[,NODE,NODE...]
+user2 | NODE
+
+```
+Lines beginning with # are comments.
+
+## Server Customization
+
+Allmon3 has multiple configuration files to consider:
+
+* `/etc/allmon3/web.ini` - Has four configuration sections - *web*,
+*syscmds*, *node-overrides*, and *voter-titles*. The *web* section has the basic
+customizations for the Allmon3 site. The *syscmds* section defines
+the templates in the "system commands" menu. Add or remove as
+desired. The token `@` will be expanded into the selected node
+on which to execute the command. The *node-overrides* section
+can be used to override information from the ASL database. The *voter-titles*
+section is used to set display names for voters.
+
+* `/etc/allmon3/custom.css` - Certain CSS customizations to change
+colors in the application. Follows standard CSS rules and syntax.
+
+* `/etc/allmon3/menu.ini` - Allows for the customization of the
+Allmon3 web menu. By default, the menu is a list of all nodes
+found in `allmon3.ini`. Cutomized menus can be configured
+as described in `menu.ini.example`.
+
+# Using Nginx instead of Apache
+Nginx can be used instead of Apache. Instead of using the `apache2`
+package, install `nginx` using the above directions. After configuring
+nginx, edit `/etc/nginx/sites-available/default` (or your preferred site
+configuration) and add an `include` directive within the appropriate
+`server { }` configuration block. For example:
+
+```
+server {
+    listen 80 default_server;
+
+    [... other stuff ...]
+
+    include /etc/allmon3/nginx.conf;
+
+    [... other stuff ...]
+}
+```
+
+# Install From Source
+It is stronly discouraged to install Allmon3 from source. However, the
+following can be used to build a working Allmon3 system:
+
+1. Create the `allmon3` user:
+```
+useradd -r -d /nonexistent -s /usr/sbin/nologin allmon3
+```
+
+2. Run `make install` as root:
+```bash
+sudo make install
+```
+
+3. Configure the files as needed as described above.
+
+4. Configure your webserver as appropriate. Supported
+and tested webservers are Apache httpd 2.4 and Nginx 1.22+
+(what's default in Debian 12).
+
+For Apache 2 the following modules are required:
+```
+sudo a2enmod proxy_http
+sudo a2enmod proxy_wstunnel
+sudo a2enmod rewrite
+```
+
+Apache 2 is configured simply with:
+```
+sudo a2enconf allmon3
+```
+
+5. Enable and start the allmon3 daemon:
+```
+sudo systemctl enable allmon3
+sudo systemctl start allmon3
+```
