@@ -146,7 +146,7 @@ async def test_http_permissions_mutation_validation_and_origin(service,monkeypat
         assert (await client.post('/logs/nodes/1999',headers=one,json={'enabled':True})).status==200
 
 
-def test_server_initialization_never_labels_remote_node_local(monkeypatch):
+def test_server_initialization_never_labels_remote_node_local(monkeypatch, tmp_path):
     captured = []
     monkeypatch.setattr(allmon3_server.logs, 'LogService', lambda nodes: captured.extend(nodes))
     monkeypatch.setattr(allmon3_server.socket, 'gethostname', lambda: 'testhost')
@@ -157,7 +157,7 @@ def test_server_initialization_never_labels_remote_node_local(monkeypatch):
         nodes={1999:types.SimpleNamespace(host='127.0.0.1',port=5038),
                2001:types.SimpleNamespace(host='remote.example',port=5038)})
     # Arbitrary options from a different feature must not override locality.
-    allmon3_server.ServerWS(types.SimpleNamespace(audio_local_nodes={2001}), configs, None)
+    allmon3_server.ServerWS(types.SimpleNamespace(audio_local_nodes={2001}), configs, None, tmp_path/'favorites.json')
     assert captured == [1999,2000]
 
 

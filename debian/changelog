@@ -1,4 +1,4 @@
-allmon3 (1.11-1+direct1) UNRELEASED; urgency=medium
+allmon3 (1.11-1+direct1+favorites1) UNRELEASED; urgency=medium
 
   * Integrate audio scheduler and logs directly; remove preview plugin framework.
   * Bound scheduling and log-reader concurrency; page large dashboard datasets.
